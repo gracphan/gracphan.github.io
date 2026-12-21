@@ -16,9 +16,9 @@
         "demoVideo": ""
     },
     {
-        "title": "Mood Garden",
+        "title": "Build a Garden",
         "imageSrc": "MoodGarden.jpg",
-        "description": "A garden that turns how you're feeling into flowers. Artwork made by me and inspired by one of my favorite paintings, Bauergarten!",
+        "description": "An interactive garden you can build yourself, flower by flower. Artwork made by me and inspired by one of my favorite paintings, Bauerngarten!",
         "skills": [
             "JavaScript",
             "React",
@@ -26,8 +26,8 @@
             "CSS",
             "Vite"
         ],
-        "link": "",
-        "code": "",
+        "link": "https://gracphan.github.io/build-a-garden/",
+        "code": "https://github.com/gracphan/build-a-garden/tree/main",
         "demoVideo": "MoodGardenDemo.mp4"
     },
     {
@@ -43,7 +43,7 @@
             "Firebase"
         ],
         "link": "",
-        "code": "",
+        "code": "https://github.com/gracphan/spotify-notes-frontend",
         "demoVideo": "SpotifyNotesDemo.mp4"
     },
     {

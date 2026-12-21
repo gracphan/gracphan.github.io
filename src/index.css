@@ -39,6 +39,11 @@ a:hover {
     color: black;
 }
 
+/* linked titles keep the same weight as unlinked ones */
+h1 a, h2 a, h3 a {
+    font-weight: inherit;
+}
+
 body {
     min-width: 320px;
     min-height: 100vh;
