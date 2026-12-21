@@ -1,0 +1,80 @@
+---
+title: "Building Spotify Notes, a Chrome Extension"
+date: "Dec 21, 2026"
+author: "@Grace"
+backTo: "projects"
+---
+
+import demo from '/src/assets/projects/SpotifyNotesDemo.mp4'
+
+Some songs remind you of a person, a specific memory, or a particular time in your life. Personally, "The Very First Night by Taylor Swift" reminds me of high school prom. I've always had songs in my playlists that mean something to me, but I'd add them and then have nowhere to write down why.
+
+So I built Spotify Notes, a Chrome extension that lets you leave notes on songs in your Spotify playlists. Hover over a song, and your note shows up right there in Spotify.
+
+<video
+  src={demo}
+  controls
+  muted
+  loop
+  playsInline
+  preload="metadata"
+  aria-label="Demo of Spotify Notes: hovering over a song in a playlist to see the notes left on it"
+  style={{ width: '100%', borderRadius: '12px' }}
+/>
+
+## How it works
+
+Notes follow the playlist. If you're a collaborator, you can leave one note per song, and anyone who can see the playlist can see your notes. If a few people have written about the same song, you can flip between their notes with arrows.
+
+There are three main pieces:
+
+- **The content script** runs inside Spotify's web player. It figures out which playlist you're on, watches for you to hover over a song, and draws the notes.
+- **The background script** handles requests between the extension and my server.
+- **The backend** is a Node.js and Express server that saves notes in Firestore. You sign in with Spotify.
+
+## Challenge 1: Building inside someone else's app
+
+One of the first things I realized was that building something inside an existing website comes with a lot(!) of constraints. The extension had to work with Spotify's existing page structure, browser security restrictions, and the way Spotify dynamically updates its interface.
+
+I spent a while trying to fix a security error about inline scripts before figuring out that it seemed to be coming from Spotify's own page. My imports weren't working either, which I eventually fixed by bundling the extension with Vite.
+
+Getting notes to actually save was another problem. I was originally sending requests directly from the content script, which runs inside Spotify's page and is subject to the browser's cross-origin restrictions. The background script has different permissions, so I moved the requests there instead.
+
+After all of that, I finally got it working. My notes from that day just say "IT WORKED!!!!"
+
+## Challenge 2: Hovering is harder than it looks
+
+Show a note when you hover over a song, and hide it when you leave. I thought this would be the easy part. It turned out to be one of the trickier parts of the project.
+
+For example, you need to be able to move your mouse from the song onto the note itself without the note disappearing. But the note also fades out, which means there's a period where it's technically still on the screen even though it's supposed to be going away.
+
+I ended up with all sorts of bugs. Sometimes notes wouldn't disappear, sometimes they wouldn't show up again the second time, and sometimes multiple notes would appear at once. At one point, moving your mouse over a spot where a note used to be could prevent any notes from showing up afterward.
+
+Then there was scrolling. A note is supposed to stick to its song, but the song moves every time you scroll the playlist, so the note has to move with it. This was a whole fiasco. Sometimes I'd scroll down the playlist, the song would move up, but the note would stop following the song altogether. I had to figure out how to keep updating the note's position as the playlist moved, rather than just placing it where the song happened to be when I first hovered over it.
+
+The editor introduced a slightly different issue. Initially, I was treating it like any other note, but its behavior is different because it opens on click rather than on hover. If I moved my mouse away from the song to start typing, the editor would disappear even though I was still using it.
+
+I spent a lot of time tracing how the different functions responsible for showing and hiding notes interacted with each other. Eventually, I gave each song its own container to manage its current note and the timer for hiding it. That gave me one place to keep track of the note's state instead of having different parts of the extension managing it independently, and once again, IT WORKED!!!!
+
+## Challenge 3: Going from one note to many
+
+My first version assumed that every song would have exactly one note, but I wanted everyone collaborating on a playlist to be able to leave their own thoughts about a song, and not just the person who added it.
+
+That meant changing the way I stored and displayed notes. Instead of keeping a single note for each song, the cache now stores a list of notes from different collaborators, along with which note the user was last viewing. That way, when you hover over a song again, it picks up where you left off.
+
+I also had to account for how each action affected that list:
+
+- **Adding** puts your note at the end of the list and jumps to it.
+- **Editing** changes your existing note instead of adding a second one.
+- **Deleting** has to decide which note to show next, or remove the popup if there aren't any left.
+- **Canceling** takes you back to the note you were on before.
+
+## What I learned
+
+This was one of my first experiences building something full-stack from scratch! I got to work across the entire stack, from integrating with Spotify's web player and building the Chrome extension to setting up the backend and database.
+
+When something didn't work, the problem could be in Spotify's page, the extension, the server, or the database. I got a lot more comfortable tracing requests through the different parts of an application and figuring out where something was going wrong.
+
+I also learned that even seemingly small UI interactions can involve a surprising amount of logic. Nobody is going to think twice about a note staying next to its song while they scroll through a playlist, but they'd definitely notice if it didn't.
+
+I mostly built this because I wanted it to exist. There are songs in my playlists that make no sense to anyone else, and now I have somewhere to explain why.

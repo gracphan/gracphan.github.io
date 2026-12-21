@@ -32,6 +32,7 @@
     },
     {
         "title": "Spotify Notes",
+        "caseStudy": "spotify-notes",
         "imageSrc": "SpotifyNotes.jpg",
         "description": "A Chrome extension that lets users attach notes to songs in Spotify, with Spotify OAuth and a Firestore backend that keeps each user's notes private.",
         "skills": [
