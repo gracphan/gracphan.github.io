@@ -1,0 +1,32 @@
+[
+    {
+        "title": "Virtual Memory Pager",
+        "course": "EECS 482: Operating Systems",
+        "tools": "C++",
+        "description": "Manages virtual memory for multiple processes, with clock page replacement, copy-on-write, and swap-backed and file-backed pages."
+    },
+    {
+        "title": "Distributed File System",
+        "course": "EECS 482: Operating Systems",
+        "tools": "C++, sockets",
+        "description": "A networked file server that handles concurrent clients, using hand-over-hand locking."
+    },
+    {
+        "title": "Reliable Transport Protocol",
+        "course": "EECS 489: Computer Networks",
+        "tools": "C++, UDP sockets",
+        "description": "A protocol that delivers data reliably over UDP, using sliding windows, acknowledgments, and retransmission to handle lost packets."
+    },
+    {
+        "title": "IP Router",
+        "course": "EECS 489: Computer Networks",
+        "tools": "C++, Mininet",
+        "description": "A software router that forwards packets using longest prefix match, resolves addresses with ARP, and responds to pings and errors with ICMP."
+    },
+    {
+        "title": "Search Engine",
+        "course": "EECS 485: Web Systems",
+        "tools": "Python, Flask, MapReduce",
+        "description": "Builds an inverted index of web pages with MapReduce, splits it across multiple index servers, and ranks results using tf-idf and PageRank."
+    }
+]

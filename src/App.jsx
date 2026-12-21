@@ -6,6 +6,7 @@ import { Experience } from "./components/Experience/Experience";
 import { Hero } from "./components/Hero/Hero";
 import { Navbar } from "./components/Navbar/Navbar";
 import { Projects } from "./components/Projects/Projects";
+import { Coursework } from "./components/Coursework/Coursework";
 import { Photography } from "./components/Photography/Photography";
 import { CaseStudy } from "./pages/CaseStudy/CaseStudy";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
@@ -36,6 +37,7 @@ function App() {
                                 <About id="about" />
                                 <Experience id="experience" />
                                 <Projects id="projects" />
+                                <Coursework id="coursework" />
                                 <Contact id="contact" />
                             </>
                         }
