@@ -1,40 +1,72 @@
 [
-    
     {
-        "title": "Spotify Notes",
-        "imageSrc": "SpotifyNotes.jpg",
-        "description": "A Chrome extension that lets users attach personal notes to songs in Spotify, preserving meaningful lyrics, memories, or reflections tied to each track.",
+        "title": "Fetch",
+        "imageSrc": "",
+        "description": "Upload a photo of something you want and Fetch keeps searching for it, emailing you when a visually similar listing appears. A two-stage pipeline (Google Lens retrieval, then CLIP + pgvector re-ranking) filters out false matches.",
+        "skills": [
+            "Next.js",
+            "Supabase",
+            "pgvector",
+            "CLIP",
+            "SendGrid"
+        ],
+        "link": "",
+        "code": "",
+        "demoVideo": ""
+    },
+    {
+        "title": "Mood Garden",
+        "imageSrc": "MoodGarden.jpg",
+        "description": "A garden that turns how you're feeling into flowers. Artwork made by me and inspired by one of my favorite paintings, Bauergarten!",
         "skills": [
             "JavaScript",
             "React",
+            "HTML",
+            "CSS",
+            "Vite"
+        ],
+        "link": "",
+        "code": "",
+        "demoVideo": "MoodGardenDemo.mp4"
+    },
+    {
+        "title": "Spotify Notes",
+        "imageSrc": "SpotifyNotes.jpg",
+        "description": "A Chrome extension that lets users attach notes to songs in Spotify, with Spotify OAuth and a Firestore backend that keeps each user's notes private.",
+        "skills": [
+            "JavaScript",
             "Spotify Web API",
             "Node.js",
+            "Express",
             "Firebase"
         ],
         "link": "",
+        "code": "",
         "demoVideo": "SpotifyNotesDemo.mp4"
     },
     {
         "title": "Photographers' Favorites",
         "imageSrc": "PhotoFaves.jpg",
-        "description": "A collection of favorite photos taken by the photography staff at the Michigan Daily.",
+        "description": "An interactive feature for the Michigan Daily showcasing favorite photos from its photography staff.",
         "skills": [
             "TypeScript",
             "JavaScript",
             "React"
         ],
         "link": "https://specials.michigandaily.com/2024/photographers-favorites/",
+        "code": "",
         "demoVideo": "PhotoFavesDemo.mp4"
     },
     {
         "title": "Flappy Fish",
         "imageSrc": "FlappyFish.jpg",
-        "description": "An aquatic spinoff of Flappy Bird, with color customization, powerups, and dynamic object spawning!",
+        "description": "An aquatic spinoff of Flappy Bird on Arduino, with color customization, powerups, and dynamic object spawning.",
         "skills": [
             "Arduino",
             "C++"
         ],
         "link": "https://youtu.be/r4-bMRFIg6c",
+        "code": "",
         "demoVideo": "FlappyFishDemo.mp4"
     }
 ]

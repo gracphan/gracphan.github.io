@@ -7,7 +7,7 @@ import { Hero } from "./components/Hero/Hero";
 import { Navbar } from "./components/Navbar/Navbar";
 import { Projects } from "./components/Projects/Projects";
 import { Photography } from "./components/Photography/Photography";
-import { Updates } from "./components/Updates/Updates";
+import { CaseStudy } from "./pages/CaseStudy/CaseStudy";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Helmet } from "react-helmet";
 
@@ -36,11 +36,11 @@ function App() {
                                 <About id="about" />
                                 <Experience id="experience" />
                                 <Projects id="projects" />
-                                <Updates id="updates" />
                                 <Contact id="contact" />
                             </>
                         }
                     />
+                    <Route path="/projects/:slug" element={<CaseStudy />} />
                     <Route
                         path="/photography"
                         element={

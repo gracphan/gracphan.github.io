@@ -1,0 +1,49 @@
+/* <Todo> */
+.todo {
+    background: #fff3c4;
+    color: #7a5d00;
+    font-style: italic;
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+
+/* ---------- Photos ---------- */
+
+.figure {
+    margin: 32px 0;
+}
+
+.figure img {
+    width: 100%;
+    border-radius: 12px;
+    display: block;
+}
+
+.figure figcaption {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #888;
+    text-align: center;
+}
+
+.placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 240px;
+    padding: 24px;
+    text-align: center;
+    border: 2px dashed #e0b84a;
+    border-radius: 12px;
+    background: #fffbea;
+    color: #7a5d00;
+    font-size: 15px;
+    font-style: italic;
+}
+
+.placeholder span {
+    font-size: 32px;
+    font-style: normal;
+}

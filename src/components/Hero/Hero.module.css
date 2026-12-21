@@ -2,14 +2,17 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 100vh;
+    min-height: 100vh;
+    /* equal top/bottom padding keeps content centered in the screen
+       while still clearing the fixed navbar on short screens */
+    padding: 68px 0;
     margin-left: 10%;
     margin-right: 10%;
+    gap: 5%;
 }
 
 .heroImg {
     width: 45%;
-    margin-top: 3%;
     z-index: 1;
     border-radius: 50%;
     object-fit: cover;
@@ -38,12 +41,49 @@
   line-height: 38px;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.button {
+  padding: 10px 22px;
+  border-radius: 100px;
+  border: 2px solid black;
+  color: black;
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.button:hover {
+  background: black;
+  color: white;
+}
+
+.primary {
+  background: black;
+  color: white;
+}
+
+.primary:hover {
+  background: #444;
+  border-color: #444;
+}
+
 @media screen and (max-width: 830px) {
   .container {
     flex-direction: column-reverse;
-    margin-left: 5%;
-    margin-right: 5%;
-    justify-content: space-evenly;
+    justify-content: center;
+    min-height: auto;
+    margin-left: 6%;
+    margin-right: 6%;
+    padding-top: 100px;
+    padding-bottom: 48px;
+    gap: 32px;
   }
 
   .content {
@@ -58,16 +98,23 @@
     margin-top: 0;
   }
 
+  .actions {
+    justify-content: center;
+  }
+
   .heroImg {
-    margin-top: 10%;
-    width: 75%;
+    margin-top: 0;
+    width: 70%;
+    max-width: 300px;
   }
 
   .title {
-    font-size: 50px;
+    font-size: 44px;
+    margin-bottom: 12px;
   }
 
   .description {
-    font-size: 20px;
+    font-size: 18px;
+    line-height: 1.6;
   }
 }

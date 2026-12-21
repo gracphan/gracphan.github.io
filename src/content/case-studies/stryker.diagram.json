@@ -1,0 +1,32 @@
+{
+    "nodes": [
+        {
+            "id": "camera",
+            "icon": "camera",
+            "label": "Raspberry Pi Camera",
+            "sublabel": "Captures instrument images",
+            "zone": "sterile"
+        },
+        {
+            "id": "transport",
+            "icon": "lock",
+            "label": "TCP + TLS",
+            "sublabel": "Secure wireless streaming",
+            "zone": "boundary"
+        },
+        {
+            "id": "ipad",
+            "icon": "tablet",
+            "label": "iPad Application",
+            "sublabel": "Receives and processes frames",
+            "zone": "nonsterile"
+        },
+        {
+            "id": "yolo",
+            "icon": "scan",
+            "label": "YOLO Object Detection",
+            "sublabel": "Identifies and counts instruments",
+            "zone": "nonsterile"
+        }
+    ]
+}

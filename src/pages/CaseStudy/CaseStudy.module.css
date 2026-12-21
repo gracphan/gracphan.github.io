@@ -1,0 +1,167 @@
+.page {
+    width: 88%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 112px 0 80px; /* clears the fixed navbar */
+    color: #1a1a1a;
+}
+
+/* narrow reading column; the diagram breaks out wider (see .wide) */
+.article {
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.back {
+    display: inline-block;
+    margin-bottom: 32px;
+    font-size: 15px;
+    color: #777;
+    text-decoration: none;
+}
+
+.back:hover {
+    color: black;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #ececec;
+}
+
+.title {
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin-bottom: 16px;
+}
+
+.byline {
+    font-size: 15px;
+    color: #888;
+}
+
+/* ---------- Article body ---------- */
+
+.body > p {
+    font-size: 18px;
+    line-height: 1.75;
+    color: #2b2b2b;
+    margin-bottom: 22px;
+}
+
+.body > h2 {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 52px 0 16px;
+}
+
+/* Other Markdown you might use in an article */
+.body > ul,
+.body > ol {
+    padding-left: 24px;
+    margin-bottom: 22px;
+    font-size: 18px;
+    line-height: 1.75;
+    color: #2b2b2b;
+}
+
+.body li {
+    margin-bottom: 6px;
+}
+
+.body > h3 {
+    font-size: 21px;
+    font-weight: 600;
+    margin: 36px 0 12px;
+}
+
+.body > blockquote {
+    margin: 28px 0;
+    padding: 4px 0 4px 20px;
+    border-left: 3px solid #ddd;
+    font-size: 19px;
+    font-style: italic;
+    color: #555;
+}
+
+.body a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: #bbb;
+    text-underline-offset: 3px;
+}
+
+.body a:hover {
+    text-decoration-color: currentColor;
+}
+
+.body code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+    background: #f3f3f3;
+    padding: 2px 6px;
+    border-radius: 5px;
+}
+
+.body pre {
+    margin: 24px 0;
+    padding: 18px 20px;
+    background: #f6f6f6;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.body pre code {
+    background: none;
+    padding: 0;
+}
+
+.body > img {
+    width: 100%;
+    border-radius: 12px;
+    margin: 28px 0;
+}
+
+.body hr {
+    border: none;
+    border-top: 1px solid #ececec;
+    margin: 44px 0;
+}
+
+/* a <Todo> on its own line */
+.body > mark {
+    display: inline-block;
+    margin-bottom: 22px;
+    font-size: 18px;
+    line-height: 1.75;
+}
+
+/* ---------- Mobile ---------- */
+
+@media screen and (max-width: 768px) {
+    .page {
+        width: 90%;
+        padding-top: 96px;
+    }
+
+    .title {
+        font-size: 32px;
+    }
+
+    .body > p {
+        font-size: 17px;
+    }
+
+    .body > h2 {
+        font-size: 24px;
+        margin-top: 40px;
+    }
+}

@@ -1,0 +1,85 @@
+---
+title: "Building a Secure Camera Pipeline for the Operating Room"
+date: "Dec 20, 2026"
+author: "@Grace"
+---
+
+import diagram from './stryker.diagram.json'
+import cameraSetup from './camera-setup.png'
+
+This past year, I worked on a team through the University of Michigan's Multidisciplinary Design Program (MDP) with Stryker to build a prototype that gives surgical teams a second set of eyes during instrument counts. The idea was to use a camera and a computer vision model to recognize surgical instruments and flag when one might be missing.
+
+I primarily worked on the pipeline that gets images from the camera to the iPad, and making sure it worked quickly, securely, and within the constraints of an operating room.
+
+I came into this project mostly as a web developer, so networking and hardware were pretty new to me. A lot of what I learned came from trying things, breaking things, and testing everything. Most of all, it showed me how much even small engineering decisions matter when there's a patient on the other side.
+
+Since the project is under an NDA, I will only be covering my own work on the camera and networking pipeline.
+
+## The problem
+
+Before, multiple times during, and after every surgery, the surgical staff counts every instrument by hand. With hundreds of instruments in play over a procedure, it’s careful, high-pressure work, and when a count is off, an instrument can be left inside a patient by accident. It doesn’t happen often, but when it does, it’s serious, and it’s preventable.
+
+Our team set out to see whether a camera and computer vision could watch the instruments, recognize them, and flag anything missing. Manual counts are required by guidelines, so we designed the system to work alongside them as an extra layer of safety, making it less likely that an instrument gets overlooked during a procedure.
+
+## The system at a glance
+
+<Figure src={cameraSetup} alt="Raspberry Pi camera setup" caption="Our camera setup" />
+
+The system has four parts: a Raspberry Pi camera captures images, a secure wireless link carries them to an iPad, and an app on the iPad runs a YOLO object detection model that identifies the instruments in each frame.
+
+Why split the system into two devices at all? The answer comes down to how an operating room is organized. Instruments sit within the sterile field, which only scrubbed-in staff can access. Meanwhile, the circulating nurse, who helps manage the instrument count, works outside of that field.
+
+The camera needs to observe the instruments without requiring someone outside the sterile field to handle it, and the iPad needs to remain accessible to staff outside that boundary, which is why the link between them is wireless and why it has to reach across the room.
+
+<SystemDiagram {...diagram} />
+
+## Challenge 1: Getting the devices to find each other
+
+The camera setup is comprised of a Raspberry Pi 4 with a camera module. Its job is simple: take pictures of the instruments and send them along.
+
+Our first approach used Bonjour, the protocol Apple devices use to find printers and speakers on a shared network. The plan was for the iPad and the Pi to join the same network and find each other automatically.
+
+The catch is that this only works if the network cooperates. Hospital networks are tightly managed, device discovery is often restricted, and we couldn’t count on having the right permissions or setup in every room.
+
+Thus, we flipped it around. Instead of joining a network, the Pi hosts its own, and the iPad connects to it directly, just like it would with Wi-Fi at a cafe. That got rid of multiple problems: that the iPad always knows where the Pi is, that the system works the same in any room, and that images never travel over shared infrastructure. The one tradeoff however, is that the iPad loses internet access while it’s connected to the Pi. For our prototype, that was acceptable because the camera-to-iPad connection was the priority.
+
+## Challenge 2: Getting frames across, securely
+
+With the devices connected, the next step was actually getting images across.
+
+I weighed UDP against TCP, and ultimately went with TCP sockets in Python. TCP makes sure data arrives complete and in order, which was ideal because we needed whole frames, not pieces of them. Using raw sockets also kept the Pi side lightweight and gave me direct control over the connection and how the image data was sent.
+
+On top of that, every connection is encrypted with TLS. If the network is closed, why bother? Operating rooms are full of sensitive information, and even the instruments on a tray can hint at what procedure is happening, so nothing should travel unencrypted, even on a network we control. Additionally, the iPad also needs to know it's talking to our Pi and not some other device, so I set up certificate-based authentication that lets it verify the Pi before connecting. Together, that means the frames stay private and only reach the device they're meant for.
+
+## Challenge 3: The mysterious pink lines
+
+Once the pipeline was running, I ran into a problem I hadn't anticipated: images were arriving with bright pink lines running across them. As much as I love the color pink, bright pink lines across every image were not the look we were going for.
+
+At first, I had no idea where they were coming from. The camera? The image encoding? Something during transmission? I worked through each part of the pipeline by process of elimination and narrowed it down to wireless interference.
+
+The Pi’s network was on the default 2.4 GHz band, which a lot of everyday devices share, including phones and smart home devices. With that many devices competing for the same spectrum, interference was the likely culprit.
+
+I switched the network to the 5 GHz band, which was much less crowded in our testing, and the pink lines disappeared. While 5 GHz generally offers more room for data transmission, it has a shorter effective range and is more easily blocked by walls and other obstacles than 2.4 GHz, so we couldn't automatically assume the connection would work across the room.
+
+## Putting it to the test
+
+Before testing, we set three network requirements based on the operating room environment:
+- **Real time:** less than 1 second from when the camera captures a frame to when it shows up on the iPad, so the system keeps up with staff as they handle instruments
+- **Reliable:** three hours of continuous streaming without dropping the connection, covering a typical procedure
+- **Room-scale:** all of that with the Pi and the iPad 20 feet apart
+
+Those targets pulled against each other. Larger, sharper images gave the model more information, but took longer to capture, encrypt, and transmit, with every step eating into the one-second latency budget. The Raspberry Pi 4 also had limited computing resources, so the camera side needed to stay lightweight. And after switching to 5 GHz, the 20-foot range became something I paid particularly close attention to.
+
+For the three-hour test, I'll admit I wasn't quite ready to trust it on its own. I went to sleep and woke up every thirty minutes to check that the stream was still running.
+
+Thankfully, it was! The system streamed continuously for the full three hours, with approximately 111 ms of latency from camera capture to display, using just over a tenth of our one-second budget.
+
+## What I learned
+
+Before this project, I mostly built web apps, where where the network is usually someone else’s problem, but here it was mine. Building for an operating room taught me to design for reliability first: the system has to connect every time, on modest hardware, without anyone in the room needing to troubleshoot it.
+
+It also changed how I think about tradeoffs. Something isn’t good just because it works in a controlled setting. It has to work for the people and the place it’s built for. Here, that meant putting reliability, security, and easy setup first, in a setting where staff shouldn’t have to think about the technology at all.
+
+If I took this further, I’d want to test it in a real operating room, where the lighting, equipment, obstacles and wireless traffic are hard to recreate in an apartment study room. After the pink lines, I’m especially curious how the connection holds up when the airwaves are at their busiest.
+
+In the end, what made this project meaningful was that the engineering had a purpose beyond making the software work. We were exploring how technology could help surgical teams catch something that might otherwise go unnoticed, and that’s the kind of work I want to keep doing.

@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import styles from "./ProjectCard.module.css";
 import { getAssetUrl } from "../../utils";
 
-export const ProjectCard = ({ project: { title, imageSrc, description, skills, link, demoVideo } }) => {
+export const ProjectCard = ({ project: { title, imageSrc, description, skills, link, code, demoVideo } }) => {
     const videoRef = useRef();
     const hasVideo = Boolean(demoVideo);
 
@@ -11,24 +11,28 @@ export const ProjectCard = ({ project: { title, imageSrc, description, skills, l
     };
 
     const handleMouseLeave = () => {
-        if (hasVideo) {
-            videoRef.current?.pause();
-            videoRef.current.currentTime = 0; // optional reset
+        if (hasVideo && videoRef.current) {
+            videoRef.current.pause();
+            videoRef.current.currentTime = 0;
         }
     };
 
     return (
-        <div 
+        <div
             className={`${styles.container} ${hasVideo ? styles.hasVideo : ""}`}
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
         >
             <div className={styles.mediaWrapper}>
-                <img
-                    src={getAssetUrl(imageSrc, "projects")}
-                    alt={`Image of ${title}`}
-                    className={styles.image}
-                />
+                {imageSrc ? (
+                    <img
+                        src={getAssetUrl(imageSrc, "projects")}
+                        alt={`Screenshot of ${title}`}
+                        className={styles.image}
+                    />
+                ) : (
+                    <div className={styles.placeholder}>{title}</div>
+                )}
 
                 {hasVideo && (
                     <video
@@ -37,24 +41,40 @@ export const ProjectCard = ({ project: { title, imageSrc, description, skills, l
                         className={styles.video}
                         muted
                         loop
+                        playsInline
                         preload="metadata"
                     />
                 )}
             </div>
 
-            <a href={link || '#'} target="_blank" rel="noopener noreferrer">
-                <h3 className={styles.title}>{title}</h3>
-            </a>
+            <h3 className={styles.title}>
+                {link ? (
+                    <a href={link} target="_blank" rel="noopener noreferrer">{title}</a>
+                ) : (
+                    title
+                )}
+            </h3>
 
             <p className={styles.description}>{description}</p>
 
             <ul className={styles.skills}>
-                {skills.map((skill, id) => (
-                    <li key={id} className={styles.skill}>
+                {skills.map((skill) => (
+                    <li key={skill} className={styles.skill}>
                         {skill}
                     </li>
                 ))}
             </ul>
+
+            {(link || code) && (
+                <div className={styles.links}>
+                    {link && (
+                        <a href={link} target="_blank" rel="noopener noreferrer">Demo ↗</a>
+                    )}
+                    {code && (
+                        <a href={code} target="_blank" rel="noopener noreferrer">Code ↗</a>
+                    )}
+                </div>
+            )}
         </div>
     );
 };

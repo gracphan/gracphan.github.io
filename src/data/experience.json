@@ -1,20 +1,23 @@
 [
     {
-        "company": "Stryker",
-        "location": "Remote/Portage, MI",
-        "position": "MDP Student Software Engineer",
-        "date": "January 2026 - Present",
-        "description": "I am implementing a real-time object detection system using YOLO to identify and classify surgical instruments, reducing the likelihood of retained instruments inside patients during operating procedures."
+        "company": "Hush",
+        "link": "https://www.gethush.ai/",
+        "location": "Detroit, MI",
+        "position": "Software Engineering Intern",
+        "date": "May 2026 - August 2026",
+        "description": "I worked on a wide range of projects, from building data pipelines and dashboards to developing features for the company's website. I automated business intelligence reporting with the Claude API, built backend integrations for email delivery and payments, and implemented spam protection to prevent bot submissions on signup forms."
     },
     {
-        "company": "The Michigan Daily",
-        "location": "Ann Arbor, MI",
-        "position": "Software Engineer",
-        "date": "September 2024 - Present",
-        "description": "I develop interactive web features for the Michigan Daily's online platform, improving user engagement and digital storytelling."
+        "company": "Stryker",
+        "link": "https://www.stryker.com/us/en/index.html",
+        "location": "Remote / Portage, MI",
+        "position": "Student Software Engineer",
+        "date": "January 2026 - December 2026",
+        "description": "I worked on a computer vision system designed to help operating room staff keep track of surgical instruments and reduce the risk of instruments being unintentionally left inside patients after procedures. My work focused on building a secure wireless pipeline between a Raspberry Pi camera and an iPad app, as well as gathering test data and evaluating the system's ability to identify missing instruments across different lighting conditions and instrument arrangements."
     },
     {
         "company": "UMich Computer Science Department",
+        "link": "",
         "location": "Ann Arbor, MI",
         "position": "Instructional Assistant, EECS 402",
         "date": "August 2025 - December 2025",
@@ -22,9 +25,26 @@
     },
     {
         "company": "UMich Center for Healthcare Engineering & Patient Safety",
+        "link": "https://cheps.engin.umich.edu/",
         "location": "Ann Arbor, MI",
         "position": "Undergraduate Researcher",
         "date": "May 2025 - August 2025",
-        "description": "I built Python simulations and analyzed CT scan workflows in collaboration with U-M faculty and Michigan Medicine Emergency Department leadeship to identify bottlenecks that contributed to long wait times. Our proposed improvements are projected to save 12,000+ hours annually. My team was awarded 2nd place at the 2025 UM-IOE Research Symposium!"
+        "description": "I worked with U-M faculty and Michigan Medicine Emergency Department leadership to study bottlenecks in CT scan workflows. Using Python simulations and data analysis, our team evaluated potential workflow improvements projected to save more than 12,000 hours annually. Our work was awarded second place at the 2025 UM-IOE Research Symposium!"
+    },
+    {
+        "company": "Innovation for Impact, Student Tech Consulting Club",
+        "link": "https://www.instagram.com/impact_umich/",
+        "location": "University of Michigan",
+        "position": "Vice President, Marketing Director",
+        "date": "December 2024 - January 2026",
+        "description": "I helped build relationships with potential clients, secure semester-long consulting projects, and grow the organization through recruiting events, social media, and marketing initiatives."
+    },
+    {
+        "company": "The Michigan Daily",
+        "link": "https://www.michigandaily.com",
+        "location": "Ann Arbor, MI",
+        "position": "Software Engineer",
+        "date": "September 2024 - May 2026",
+        "description": "I develop interactive features for The Michigan Daily's online platform, working on ways to make the reading experience more engaging and bring stories to life on the web."
     }
 ]

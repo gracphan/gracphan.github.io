@@ -1,0 +1,219 @@
+/* System diagram used in case-study MDX files: <SystemDiagram {...data} /> */
+
+/* ---------- Diagram breakout ---------- */
+
+/* lets the diagram be wider than the 680px text column */
+.wide {
+    width: min(900px, 100%);
+    margin: 36px 0 32px;
+}
+
+@media screen and (min-width: 769px) {
+    .wide {
+        width: 900px;
+        max-width: calc(100vw - 12%);
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
+
+/* ---------- Architecture diagram ---------- */
+
+.diagram {
+    display: flex;
+    align-items: stretch;
+}
+
+.node {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding: 22px 12px 18px;
+    background: white;
+    border: 1.5px solid #ddd;
+    border-radius: 14px;
+    color: #1a1a1a;
+}
+
+.nodeIcon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 4px;
+}
+
+.nodeLabel {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.nodeSub {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.35;
+}
+
+/* Arrow between components, with a dot flowing along it */
+.connector {
+    position: relative;
+    flex: 0 0 36px;
+    align-self: center;
+    height: 2px;
+    background: #ccc;
+}
+
+.connector::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: -4px;
+    border: 5px solid transparent;
+    border-left: 7px solid #ccc;
+    border-right: 0;
+}
+
+.pulse {
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: black;
+    animation: flow 1.6s linear infinite;
+}
+
+@keyframes flow {
+    from { left: 0; opacity: 0; }
+    20%  { opacity: 1; }
+    80%  { opacity: 1; }
+    to   { left: calc(100% - 6px); opacity: 0; }
+}
+
+/* ---------- Zones (tiles and legend swatches) ---------- */
+
+.sterile {
+    background: #e3f0fa;
+    border-color: #8dbbdd;
+}
+
+.nonsterile {
+    background: #fdf0dc;
+    border-color: #e2b878;
+}
+
+/* the link spans both sides, so it fades from one color to the other */
+.boundary {
+    background: linear-gradient(to right, #e3f0fa, #fdf0dc);
+    border-color: #aaa;
+    border-style: dashed;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+    margin-top: 18px;
+    font-size: 14px;
+    color: #555;
+}
+
+.legendItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.swatch {
+    width: 16px;
+    height: 16px;
+    border-width: 1.5px;
+    border-radius: 5px;
+}
+
+.sterile,
+.nonsterile {
+    border-style: solid;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- Mobile ---------- */
+
+@media screen and (max-width: 768px) {
+    /* stack the diagram vertically */
+    .diagram {
+        flex-direction: column;
+    }
+
+    .node {
+        flex-direction: row;
+        text-align: left;
+        flex-wrap: wrap;
+        column-gap: 12px;
+        padding: 14px 16px;
+    }
+
+    .nodeIcon {
+        width: 24px;
+        height: 24px;
+        margin-bottom: 0;
+    }
+
+    .nodeSub {
+        flex-basis: 100%;
+        padding-left: 36px;
+    }
+
+    .connector {
+        flex: 0 0 24px;
+        width: 2px;
+        height: auto;
+    }
+
+    .connector::after {
+        right: auto;
+        top: auto;
+        bottom: -1px;
+        left: -4px;
+        border: 5px solid transparent;
+        border-top: 7px solid #ccc;
+        border-bottom: 0;
+    }
+
+    .pulse {
+        left: -2px;
+        animation-name: flowDown;
+    }
+
+    @keyframes flowDown {
+        from { top: 0; opacity: 0; }
+        20%  { opacity: 1; }
+        80%  { opacity: 1; }
+        to   { top: calc(100% - 6px); opacity: 0; }
+    }
+
+    .boundary {
+        background: linear-gradient(to bottom, #e3f0fa, #fdf0dc);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pulse {
+        display: none;
+    }
+}

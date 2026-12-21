@@ -1,63 +1,137 @@
 .container {
-    color: black;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-evenly;
-    width: 100%;
-    height: 40vh;
-    gap: 10px;
-}
-
-.text {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 80%;
+    max-width: 900px;
+    margin: 60px auto 0;
+    padding: 70px 0 30px;
+    border-top: 1px solid #e5e5e5;
     color: black;
 }
 
-.text h2 {
-    font-size: 72px;
+.title {
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.subtitle {
+    margin-top: 10px;
+    font-size: 19px;
+    color: #555;
+}
+
+/* ---------- Email + copy ---------- */
+
+.emailRow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 26px;
+}
+
+.email {
+    font-size: 20px;
     font-weight: 500;
     color: black;
+    text-decoration: underline;
+    text-decoration-color: #ccc;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+    transition: text-decoration-color 0.2s ease;
 }
 
-.text p {
-    font-size: 23px;
-    font-weight: 400;
+.email:hover {
     color: black;
+    text-decoration-color: black;
 }
+
+.copyBtn {
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #444;
+    background: #f2f2f2;
+    border: 1px solid #ddd;
+    border-radius: 100px;
+    cursor: pointer;
+    min-width: 72px;
+    transition: background 0.2s ease;
+}
+
+.copyBtn:hover {
+    background: #e6e6e6;
+}
+
+/* ---------- Link pills ---------- */
 
 .links {
+    list-style: none;
     display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
 }
 
-.image {
-    width: 40px;
-    z-index: 1;
-    transition: transform 0.3s ease;
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: 500;
+    color: black;
+    text-decoration: none;
+    border: 1.5px solid #d6d6d6;
+    border-radius: 100px;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.image:hover {
-    transform: scale(1.2);
+.pill:hover {
+    color: black;
+    border-color: black;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
 }
 
-@media screen and (max-width: 830px) {
+.pill:focus-visible,
+.email:focus-visible,
+.copyBtn:focus-visible {
+    outline: 2px solid black;
+    outline-offset: 3px;
+}
+
+.icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* ---------- Footnote ---------- */
+
+.footnote {
+    margin-top: 56px;
+    font-size: 13px;
+    color: #999;
+}
+
+@media screen and (max-width: 768px) {
     .container {
-        flex-direction: column;
-        gap: 23px;
-        justify-content: space-evenly
+        width: 90%;
+        padding-top: 50px;
     }
 
-    .text {
-        align-items: center;
+    .title {
+        font-size: 36px;
     }
 
-    .links {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-evenly;
-        color: black;
+    .email {
+        font-size: 17px;
     }
 }

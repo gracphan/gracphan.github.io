@@ -17,16 +17,10 @@
 }
 
 .projects {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 32px;
     width: 100%;
     margin-top: 2%;
-}
-
-@media screen and (max-width: 768px) {
-    .projects {
-        justify-content: center;
-        gap: 10px;
-    }
+    margin-bottom: 40px;
 }
