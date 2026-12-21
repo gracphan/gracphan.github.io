@@ -6,10 +6,11 @@
         "description": "Upload a photo of something you want and Fetch keeps searching for it, emailing you when a visually similar listing appears.",
         "skills": [
             "Next.js",
+            "FastAPI",
+            "Docker",
             "Supabase",
             "pgvector",
-            "CLIP",
-            "SendGrid"
+            "CLIP"
         ],
         "link": "",
         "code": "",
@@ -34,7 +35,7 @@
         "title": "Spotify Notes",
         "caseStudy": "spotify-notes",
         "imageSrc": "SpotifyNotes.jpg",
-        "description": "A Chrome extension that lets users attach notes to songs in Spotify, with Spotify OAuth and a Firestore backend that keeps each user's notes private.",
+        "description": "A Chrome extension that lets users attach notes to songs in Spotify, with Spotify OAuth and a Firestore backend for shared playlist notes.",
         "skills": [
             "JavaScript",
             "Spotify Web API",

@@ -9,7 +9,7 @@ export const Hero = () => {
             <div className={styles.introContainer}>
                 <h1 className={styles.title}>Hi, I'm Grace!</h1>
                 <p className={styles.description}>
-                    CS student at the University of Michigan. Fluent in C++ and treble clef.
+                    CS student at the University of Michigan building full-stack and computer vision software. Fluent in C++ and treble clef.
                 </p>
                 <div className={styles.actions}>
                     <a className={`${styles.button} ${styles.primary}`} href={RESUME_URL} target="_blank" rel="noopener noreferrer">
