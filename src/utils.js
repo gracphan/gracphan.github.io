@@ -11,5 +11,5 @@ export const getAssetUrl = (relativePath, baseFolder = "") => {
     return assets[fullPath];
 };
 
-// Your resume lives at public/resume.pdf. Replace that file to update it.
-export const RESUME_URL = `${import.meta.env.BASE_URL}resume.pdf`;
+// Your resume lives at public/Phan_Grace_Resume.pdf. Replace that file to update it.
+export const RESUME_URL = `${import.meta.env.BASE_URL}Phan_Grace_Resume.pdf`;

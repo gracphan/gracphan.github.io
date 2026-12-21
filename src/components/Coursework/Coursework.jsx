@@ -17,7 +17,11 @@ export const Coursework = ({ id }) => {
                         </div>
                         <div>
                             <p className={styles.description}>{description}</p>
-                            <p className={styles.tools}>{tools}</p>
+                            <ul className={styles.tools} aria-label="Tools">
+                                {tools.split(",").map((tool) => (
+                                    <li key={tool} className={styles.tool}>{tool.trim()}</li>
+                                ))}
+                            </ul>
                         </div>
                     </li>
                 ))}
