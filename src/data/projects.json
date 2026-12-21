@@ -1,8 +1,9 @@
 [
     {
         "title": "Fetch",
-        "imageSrc": "",
-        "description": "Upload a photo of something you want and Fetch keeps searching for it, emailing you when a visually similar listing appears. A two-stage pipeline (Google Lens retrieval, then CLIP + pgvector re-ranking) filters out false matches.",
+        "caseStudy": "fetch",
+        "imageSrc": "fetchCover.jpg",
+        "description": "Upload a photo of something you want and Fetch keeps searching for it, emailing you when a visually similar listing appears.",
         "skills": [
             "Next.js",
             "Supabase",

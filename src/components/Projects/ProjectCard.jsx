@@ -1,8 +1,9 @@
 import React, { useRef } from "react";
+import { Link } from "react-router-dom";
 import styles from "./ProjectCard.module.css";
 import { getAssetUrl } from "../../utils";
 
-export const ProjectCard = ({ project: { title, imageSrc, description, skills, link, code, demoVideo } }) => {
+export const ProjectCard = ({ project: { title, imageSrc, description, skills, link, code, demoVideo, caseStudy } }) => {
     const videoRef = useRef();
     const hasVideo = Boolean(demoVideo);
 
@@ -65,8 +66,9 @@ export const ProjectCard = ({ project: { title, imageSrc, description, skills, l
                 ))}
             </ul>
 
-            {(link || code) && (
+            {(link || code || caseStudy) && (
                 <div className={styles.links}>
+                    {caseStudy && <Link to={`/projects/${caseStudy}`}>Read the deep dive →</Link>}
                     {link && (
                         <a href={link} target="_blank" rel="noopener noreferrer">Demo ↗</a>
                     )}

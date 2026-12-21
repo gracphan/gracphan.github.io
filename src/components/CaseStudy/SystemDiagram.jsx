@@ -56,6 +56,32 @@ const Icon = ({ name }) => {
                     <rect x="7" y="7" width="10" height="10" rx="1" />
                 </svg>
             );
+        case "upload":
+            return (
+                <svg {...common}>
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+                </svg>
+            );
+        case "crop":
+            return (
+                <svg {...common}>
+                    <path d="M6 1v15a2 2 0 0 0 2 2h15M1 6h15a2 2 0 0 1 2 2v15" />
+                </svg>
+            );
+        case "search":
+            return (
+                <svg {...common}>
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="M21 21l-4.35-4.35" />
+                </svg>
+            );
+        case "mail":
+            return (
+                <svg {...common}>
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="M22 7l-10 6L2 7" />
+                </svg>
+            );
         default:
             return null;
     }

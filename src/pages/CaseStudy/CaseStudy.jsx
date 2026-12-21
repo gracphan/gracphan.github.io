@@ -9,7 +9,8 @@ import { Figure, Todo } from "../../components/CaseStudy/MdxComponents";
 /*
  * Every file in src/content/case-studies/*.mdx becomes a page at
  * /projects/<filename>. For example, stryker.mdx -> /projects/stryker.
- * The --- block at the top of each file provides title, date and author.
+ * The --- block at the top of each file provides title, date and author, plus an
+ * optional backTo: the home page section the back link returns to.
  */
 const modules = import.meta.glob("../../content/case-studies/*.mdx", { eager: true });
 
@@ -42,7 +43,7 @@ export const CaseStudy = () => {
         );
     }
 
-    const { Content, title, date, author } = study;
+    const { Content, title, date, author, backTo = "experience" } = study;
 
     return (
         <main className={styles.page}>
@@ -51,7 +52,7 @@ export const CaseStudy = () => {
             </Helmet>
 
             <article className={styles.article}>
-                <a href="/#experience" className={styles.back}>← Back to experience</a>
+                <a href={`/#${backTo}`} className={styles.back}>← Back to {backTo}</a>
 
                 <header className={styles.header}>
                     <h1 className={styles.title}>{title}</h1>
