@@ -25,3 +25,10 @@ export const Figure = ({ src, alt = "", caption, note }) =>
             <p>{note || "Photo goes here"}</p>
         </figure>
     );
+
+// Markdown tables (| a | b |) render through this, so they're styled and scroll on phones.
+export const Table = (props) => (
+    <div className={styles.tableWrap}>
+        <table className={styles.table} {...props} />
+    </div>
+);

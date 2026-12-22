@@ -29,9 +29,9 @@ Reverse image search already exists, but it's a one-time action. You search, you
 Fetch is a full-stack app with two services:
 
 - **The web app** is built with Next.js on Vercel, with Supabase for the database, sign-in, and image storage. It handles uploads, matching, the daily job, and email.
-- **The embedding service** is a FastAPI app I host in a Docker container on Hugging Face Spaces. Give it an image URL, and it removes the background, runs the image through CLIP, and returns a 512-number embedding.
+- **The embedding service** is a FastAPI app I host in a Docker container on Hugging Face Spaces. Give it an image URL, and it removes the background, runs the image through a vision model, and returns an embedding: a list of numbers that captures what's in the image.
 
-I kept them separate because they need different things. CLIP and rembg run in Python and are much heavier than a typical web request, so the model and its dependencies live in their own container, and the web app only has to call a URL.
+I kept them separate because they need different things. The models run in Python and are much heavier than a typical web request, so they live in their own container, and the web app only has to call a URL.
 
 An uploaded photo moves through five steps:
 
@@ -41,72 +41,108 @@ An uploaded photo moves through five steps:
 
 My first thought was to use an existing reverse image search API and call it a day. But if you upload a picture of a particular stuffed animal, you might get back dozens of others with similar colors and shapes.
 
-So I split matching into two stages:
+So, I split matching into two stages:
 
 - **Finding candidates:** Google Lens, which I access through SerpAPI, searches broadly across the web for potential listings.
 - **Judging similarity:** CLIP, a pretrained vision model, scores how close each of the top 10 candidates is to the original photo.
 
 Google Lens knows where to look, but it doesn't give me a score I can act on. CLIP can't search the web, but it turns each image into an embedding, a list of numbers that captures what's in it. I compare each candidate's embedding to the original's using cosine similarity, drop anything at 0.85 or below, and rank the rest on the results page from most to least similar.
 
-That score isn't the probability that two photos show the same product. It only measures how close their embeddings are.
-
-Each upload's embedding is computed once and stored in Supabase with pgvector, so the daily searches can reuse it instead of running the model on the same photo again. Only the candidates need to be processed each time.
-
-### Where the score breaks down
-
-I tested Fetch on real images, and a high score didn't always mean a match:
+That score isn't the probability that two photos show the same product. It only measures how close their embeddings are, and I found out quickly how different those two things can be:
 
 - **Minecraft skins:** I uploaded one skin and got back eight completely different ones, all scoring between 0.85 and 0.91. They shared the same pose, plain background, and rendering style, and that seemed to outweigh the details that made each one unique.
-- **A pig pillow:** Fetch found real listings for the right product, but a photo of a pig *costume* scored 0.944, slightly higher than one of the correct matches at 0.939.
+- **A pig Pillow Pet:** Fetch found real listings for the right product, but a photo of a pig *costume* scored 0.944, slightly higher than one of the correct matches at 0.939.
 
-That second result means no single cutoff can cleanly separate "same item" from "looks a lot like it." I kept 0.85 as a loose filter, and that limitation shaped much of what I built next: Fetch suggests matches, and people make the final call.
+At the time, I kept 0.85 as a loose filter and moved on. Later, that pig costume turned out to be the most important clue in the project.
 
-## Challenge 2: Ignoring the carpet
+## Challenge 2: Searching without anyone watching
+ 
+Every listing has to be downloaded, cut out from its background, and run through the model, so a search takes a few seconds. Instead of trying to make that instant, I took the waiting out of it: a scheduled job runs every day, searches again for every active item, and emails you through SendGrid when there's something new.
+ 
+Running without anyone watching meant handling things a button click never has to. Each listing only gets saved once per item, so you're never emailed about the same thing twice. If one item's search fails, the job logs it and moves on to the next one, and a failed upload doesn't leave half-saved data behind. And since the job has no signed-in user, it runs with its own database role, and its endpoint turns away any request without a secret key.
+ 
+That last part took some debugging. The job kept getting "permission denied" even though its admin key is supposed to bypass row-level security. It turns out Postgres checks two separate things: whether a role can access a table at all, and which rows it can see. The key skipped the second check, but nobody had ever given its role the first.
+ 
+To keep all of this from quietly breaking, the app now has 42 unit tests that run, along with linting and type checks, on every push through GitHub Actions.
 
-People photograph things on beds, carpets, and cluttered tables. The item is what matters, but the model sees the entire image.
-
-I considered moving to a larger CLIP model, ViT-L/14, but it would have been slower on a CPU and required changing the database to fit bigger embeddings. Instead, I kept ViT-B/32 and went after the input directly, using rembg to remove the background.
-
-It runs inside the embedding service, so uploads and listings go through exactly the same steps before they're compared.
-
-However, background removal isn't always perfect. It can cut off parts of an object, particularly when the edges are complicated or the colors blend into the background. I also haven't measured how much it helps yet, which is high on my list of next steps.
-
-## Challenge 3: Searching without the waiting
-
-Every candidate has to be downloaded, stripped of its background, and run through CLIP. My first version did that one image at a time, which made searches painfully slow. Since each candidate can be scored independently, I switched to sending all 10 requests to the embedding service concurrently. Each request also handles its own errors, so one image that won't load gets skipped instead of failing the whole search.
-
-But the real fix was not making anyone wait at all. A scheduled job runs daily, searches again for every active item, and emails you through SendGrid when there are new matches. Daily felt like the right starting point because finding a long-lost item isn't urgent, and every run uses up search API calls and processing time.
-
-Running without a person watching meant thinking about things a button click never has to:
-
-- **Not repeating itself:** each listing can only be saved once per item, and only listings that haven't been saved before trigger an email.
-- **Containing failures:** if one item's search fails, the job logs it and moves on to the next.
-- **Access:** the job has no signed-in user, so it runs with its own database role, and its endpoint rejects any request without a secret key.
-
-That last one took some debugging. The job kept getting "permission denied" even though its admin key bypasses row-level security. It turned out that Postgres checks two separate things: whether a role can access a table at all, and which rows it can access. The key bypassed the second check, but its role had never been granted the first, so I had to add those table permissions separately.
-
-## Challenge 4: Letting people say "not that one"
-
+## Challenge 3: Letting people say "not that one"
+ 
 The score can only tell you so much, so at some point you have to be the judge. And if you've already said no to a listing, you really don't want to see it again.
+ 
+At first I thought rejecting a match could just delete it, but then the next day's search would find the same listing and add it right back. So rejected matches stay in the database, marked, and future searches skip them. They also get their own page in case you change your mind.
+ 
+There's also a "This is it!" button for when Fetch gets it right. Fetch doesn't learn from either button yet, but using this as data to improve matching would be a next step I'd love to explore.
 
-At first it seemed like rejecting a match could just delete it, but then the next search would find the same listing and add it right back. So I keep rejected matches and mark them instead, and future searches skip over them. They also get their own page, in case you change your mind and want to bring one back.
+## Measuring it
 
-Fetch doesn't learn from any of this yet. But every time someone rejects a match, they're telling me about two things that look alike but aren't the same, and I'd love to use that to make the matching better.
+Up to this point, I had been judging Fetch by scrolling through the results and thinking "that looks about right." So I built an evaluation pipeline:
+ 
+- **20 items**, from distinctive ones (a Lululemon top, a Lego set) to hard ones with lots of lookalikes (a daisy necklace, a cable knit sweater, a porch goose).
+- **The top 10 Google Lens results for each**, saved once so every comparison used exactly the same listings.
+- **185 results labeled by hand.** My rule was strict: same model and same color is a match. Similar-looking isn't enough.
 
+The first thing I learned was that Google Lens is already good at this. 77% of its results were correct, and its very first result was right for every item that had a match at all. CLIP re-ranking barely changed the order. So the real question for Fetch wasn't how to rank results, and that changed how I thought about the whole project. Fetch's value is in its **filtering**, to decide which results are worth emailing about.
+
+## Two things I got wrong
+ 
+Having labels meant I could finally test decisions I'd made on gut feeling, and two of them didn't hold up.
+ 
+The first was concurrency. I'd switched from scoring listings one at a time to sending all 10 at once and assumed that sped things up. It didn't: 10.1 seconds one at a time, 10.4 all at once. The free Hugging Face Space only has a couple of CPU cores, and processing a single image already uses all of them, so sending more at once just made them wait in line.
+ 
+The second was background removal. It took up about 80% of each search's time, and with CLIP it didn't make results any more accurate. It actually made some wrong results look *more* convincing:
+ 
+| Wrong result | Full photo | Background removed |
+|---|---:|---:|
+| Porch goose with a longer beak | 0.849 | 0.967 |
+| A different guitar | 0.797 | 0.951 |
+| Same jacket, different fabric | 0.891 | 0.947 |
+ 
+My guess is that once you cut out the background, you're left with a shape on a plain backdrop, and CLIP thinks similar shapes are basically the same thing.
+
+## Trying a different model
+ 
+Going back through the wrong results, I noticed they all had something in common: none of them were random. They were other Ralph Lauren cable knits, other daisy necklaces, a goose with a longer beak. Basically, a whole collection of pig-costume situations.
+ 
+That lines up with how CLIP was trained. It learned by matching images with their captions, so it's great at telling *what kind* of thing is in a photo and not so focused on which exact one it is. Correct matches had a median score of 0.92, and wrong ones were right behind at 0.85. No cutoff can cleanly split two groups that close together.
+ 
+So I tried DINOv2, a model trained only on images, which tends to pay more attention to visual detail. It spread the scores out much more (a median of 0.83 for matches and 0.60 for lookalikes) and caught most of the lookalikes that had fooled CLIP:
+ 
+| Wrong result | CLIP | DINOv2 |
+|---|---:|---:|
+| A different floral skirt | 0.94 | 0.65 |
+| Another Ralph Lauren sweater | 0.93 | 0.69 |
+| Another daisy necklace | 0.93 | 0.72 |
+| Porch goose with a longer beak | 0.97 | 0.84 |
+| Same jacket, different fabric | 0.95 | 0.92 |
+ 
+When I set each model's cutoff so that 91% of what it showed was correct, DINOv2 kept 95 real matches and CLIP kept only 48.
+ 
+DINOv2 isn't perfect, though. It sometimes misses the same item photographed a different way. A top shown on a person scored just 0.09 against a photo of the same top laid flat. CLIP handles that well, since it cares more about what the item is than how it looks in one particular photo.
+ 
+The two models make opposite mistakes, so I tried combining them, and only keeping results that both agree on worked best: 91 correct matches and just 4 wrong ones. I tuned that rule on the same data I scored it on, though, so I want to check it on new items before I rely on it.
+ 
+Funnily enough, DINOv2 also needs background removal. With the background cut out, it found 81 correct matches at 95% precision, compared to 47 without. So background removal is staying after all, and I'll have to make it faster instead.
+ 
+There's one case neither model handles: the jacket that only comes in a different fabric. Neither one pays much attention to color or material, and adding text descriptions didn't help either. I'm still working on that one.
+ 
+## Rethinking the cutoff
+ 
+Testing also pointed out a problem with the design itself. A listing gets the same score every day, so if it falls below the cutoff, it's not just missed today. It's hidden forever. Any single cutoff means choosing between sending wrong emails and permanently hiding right answers.
+ 
+So instead of one cutoff, I'm splitting results into two groups. Fetch will only email you about matches both models are confident in, and everything else will show up in the app under "possible matches." That way emails should almost never be wrong, nothing gets hidden for good, and you still get the final say.
+ 
 ## What I learned
-
-**The model was the easy part.** Getting CLIP to return a number didn't take long. Figuring out what that number meant, when it was wrong, and what the app should do about it was most of the work.
-
-**Automation needs an undo button.** Fetch exists to reduce manual work, but I didn't want it making decisions that people couldn't correct.
-
-**Use your own app.** Some of the most valuable features weren't part of the original idea. They came from using it myself and noticing what was frustrating.
-
+ 
+The model was the easy part. Getting a number out of CLIP didn't take long. Figuring out what that number actually meant, when it was wrong, and what the app should do about it was most of the work.
+ 
+I also learned to measure things before assuming they helped. Two of my "improvements" didn't do what I thought they did, and I only found out because I tested them against real labels instead of my own impressions. Relatedly, easy tests hide hard problems. My results looked great until I added the items that were actually hard to find.
+ 
+And automation needs an undo button. Fetch is supposed to save people work, but I didn't want it making decisions they couldn't take back.
+ 
 ## What's next
-
-- **Measuring it:** label a set of real results as match or not, then use them to choose the cutoff and test whether background removal actually helps.
-- **Combining text and images:** you can add a description to an item, but it doesn't affect matching yet. CLIP can embed text and images in the same space, so I could compare a description like "pink pig with a bow" directly against each listing's photo. I'd rather do that than match against listing titles, because in testing, a listing titled "penguin" came back with a photo of a pig.
-- **Better inputs:** support multiple photos per item, since one angle might miss an identifying detail, along with cropping, background removal previews, and editable descriptions.
-- **Clearer outcomes:** the app can currently get stuck on the upload screen when no matches are found. Every search should end with a clear answer, even if that answer is "nothing yet."
-- **Production readiness:** add guardrails for inappropriate images, plus custom authentication, a domain, and email.
-
+ 
+First, I want to confirm the combined rule on a fresh set of items without re-tuning it, and then build the two groups into the app. To keep searches fast with two models, the embedding service should remove the background once and return both embeddings, instead of doing it twice. After that comes the fabric problem, and then the work to get Fetch ready for other people, like filtering out inappropriate images and setting up a custom domain and email.
+ 
+I should be upfront that all of this comes from 20 items that I labeled myself. That's enough to make decisions with, but not enough to call any of these numbers final.
+ 
 Ultimately, I want Fetch to solve the problem that inspired it: finding something you'd recognize anywhere, even when you have absolutely no idea what to search for.

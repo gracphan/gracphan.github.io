@@ -4,7 +4,7 @@ import { Helmet } from "react-helmet";
 
 import styles from "./CaseStudy.module.css";
 import { SystemDiagram } from "../../components/CaseStudy/SystemDiagram";
-import { Figure, Todo } from "../../components/CaseStudy/MdxComponents";
+import { Figure, Todo, Table } from "../../components/CaseStudy/MdxComponents";
 
 /*
  * Every file in src/content/case-studies/*.mdx becomes a page at
@@ -22,7 +22,7 @@ const caseStudies = Object.fromEntries(
 );
 
 // Components you can use inside any .mdx file without importing them.
-const mdxComponents = { SystemDiagram, Figure, Todo };
+const mdxComponents = { SystemDiagram, Figure, Todo, table: Table };
 
 export const CaseStudy = () => {
     const { slug } = useParams();

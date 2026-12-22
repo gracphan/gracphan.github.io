@@ -3,7 +3,7 @@
         { "id": "upload", "icon": "upload", "label": "Upload", "sublabel": "A photo of the item" },
         { "id": "prepare", "icon": "crop", "label": "Prepare", "sublabel": "rembg removes the background" },
         { "id": "discover", "icon": "search", "label": "Discover", "sublabel": "Google Lens and SerpAPI find listings" },
-        { "id": "compare", "icon": "scan", "label": "Compare", "sublabel": "CLIP and pgvector score similarity" },
+        { "id": "compare", "icon": "scan", "label": "Compare", "sublabel": "CLIP scores similarity" },
         { "id": "notify", "icon": "mail", "label": "Notify", "sublabel": "SendGrid emails new matches" }
     ]
 }
