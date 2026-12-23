@@ -9,7 +9,7 @@ import demo from '/src/assets/projects/SpotifyNotesDemo.mp4'
 
 Some songs remind you of a person, a specific memory, or a particular time in your life. Personally, "The Very First Night by Taylor Swift" reminds me of high school prom. I've always had songs in my playlists that mean something to me, but I'd add them and then have nowhere to write down why.
 
-So I built Spotify Notes, a Chrome extension that lets you leave notes on songs in your Spotify playlists. Hover over a song, and your note shows up right there in Spotify.
+So, I built Spotify Notes, a Chrome extension that lets you leave notes on songs in your Spotify playlists. Hover over a song, and your note shows up right there in Spotify.
 
 <video
   src={demo}
@@ -38,7 +38,7 @@ One of the first things I realized was that building something inside an existin
 
 I spent a while trying to fix a security error about inline scripts before figuring out that it seemed to be coming from Spotify's own page. My imports weren't working either, which I eventually fixed by bundling the extension with Vite.
 
-Getting notes to actually save was another problem. I was originally sending requests directly from the content script, which runs inside Spotify's page and is subject to the browser's cross-origin restrictions. The background script has different permissions, so I moved the requests there instead.
+Getting the notes to actually save in the database was another problem. I was originally sending requests directly from the content script, which runs inside Spotify's page and is subject to the browser's cross-origin restrictions. The background script has different permissions, so I moved the requests there instead.
 
 After all of that, I finally got it working. My notes from that day just say "IT WORKED!!!!"
 
@@ -71,10 +71,8 @@ I also had to account for how each action affected that list:
 
 ## What I learned
 
-This was one of my first experiences building something full-stack from scratch! I got to work across the entire stack, from integrating with Spotify's web player and building the Chrome extension to setting up the backend and database.
+This was one of my first experiences building something full-stack from scratch! It was thrilling seeing how all the components fit together, from integrating with Spotify's web player and building the Chrome extension to setting up the backend and database.
 
-When something didn't work, the problem could be in Spotify's page, the extension, the server, or the database. I got a lot more comfortable tracing requests through the different parts of an application and figuring out where something was going wrong.
+When something didn't work, the problem could be in Spotify's page, the extension, the server, or the database. I got a lot more comfortable tracing requests through the different parts of an application and figuring out where something was going wrong. I also learned that even seemingly small UI interactions can involve a surprising amount of logic, like the hover.
 
-I also learned that even seemingly small UI interactions can involve a surprising amount of logic. Nobody is going to think twice about a note staying next to its song while they scroll through a playlist, but they'd definitely notice if it didn't.
-
-I mostly built this because I wanted it to exist. There are songs in my playlists that make no sense to anyone else, and now I have somewhere to explain why.
+Spotify Notes isn't public yet, but before I launch it on the Chrome Web Store, I'd want to write a proper privacy policy, double-check that every request the extension sends is secure, test the sign-in flow more thoroughly, and make a few fixes to get it past the store's review process. All in all, for now, there are songs in my playlists that make no sense to anyone else, and now I have somewhere to explain why.

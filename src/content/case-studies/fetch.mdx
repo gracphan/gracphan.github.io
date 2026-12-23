@@ -41,12 +41,12 @@ An uploaded photo moves through five steps:
 
 My first thought was to use an existing reverse image search API and call it a day. But if you upload a picture of a particular stuffed animal, you might get back dozens of others with similar colors and shapes.
 
-So, I split matching into two stages:
+Because of this, I split matching into two stages:
 
 - **Finding candidates:** Google Lens, which I access through SerpAPI, searches broadly across the web for potential listings.
 - **Judging similarity:** CLIP, a pretrained vision model, scores how close each of the top 10 candidates is to the original photo.
 
-Google Lens knows where to look, but it doesn't give me a score I can act on. CLIP can't search the web, but it turns each image into an embedding, a list of numbers that captures what's in it. I compare each candidate's embedding to the original's using cosine similarity, drop anything at 0.85 or below, and rank the rest on the results page from most to least similar.
+Google Lens knows where to look, but it doesn't give me a score I can act on. CLIP can't search the web, but it turns each image into an embedding, a list of numbers that captures what's in it. I compare each candidate's embedding to the original's using cosine similarity,[^similarity] drop anything at 0.85 or below, and rank the rest on the results page from most to least similar.
 
 That score isn't the probability that two photos show the same product. It only measures how close their embeddings are, and I found out quickly how different those two things can be:
 
@@ -59,7 +59,7 @@ At the time, I kept 0.85 as a loose filter and moved on. Later, that pig costume
  
 Every listing has to be downloaded, cut out from its background, and run through the model, so a search takes a few seconds. Instead of trying to make that instant, I took the waiting out of it: a scheduled job runs every day, searches again for every active item, and emails you through SendGrid when there's something new.
  
-Running without anyone watching meant handling things a button click never has to. Each listing only gets saved once per item, so you're never emailed about the same thing twice. If one item's search fails, the job logs it and moves on to the next one, and a failed upload doesn't leave half-saved data behind. And since the job has no signed-in user, it runs with its own database role, and its endpoint turns away any request without a secret key.
+Running this process without anyone watching meant handling things a button click never has to. Each listing only gets saved once per item, so you're never emailed about the same thing twice. If one item's search fails, the job logs it and moves on to the next one, and a failed upload doesn't leave half-saved data behind. And since the job has no signed-in user, it runs with its own database role, and its endpoint turns away any request without a secret key.
  
 That last part took some debugging. The job kept getting "permission denied" even though its admin key is supposed to bypass row-level security. It turns out Postgres checks two separate things: whether a role can access a table at all, and which rows it can see. The key skipped the second check, but nobody had ever given its role the first.
  
@@ -75,13 +75,13 @@ There's also a "This is it!" button for when Fetch gets it right. Fetch doesn't 
 
 ## Measuring it
 
-Up to this point, I had been judging Fetch by scrolling through the results and thinking "that looks about right." So I built an evaluation pipeline:
+Up to this point, I had been judging Fetch by scrolling through the results myself and thinking "that looks about right," so I built an evaluation pipeline:
  
 - **20 items**, from distinctive ones (a Lululemon top, a Lego set) to hard ones with lots of lookalikes (a daisy necklace, a cable knit sweater, a porch goose).
 - **The top 10 Google Lens results for each**, saved once so every comparison used exactly the same listings.
 - **185 results labeled by hand.** My rule was strict: same model and same color is a match. Similar-looking isn't enough.
 
-The first thing I learned was that Google Lens is already good at this. 77% of its results were correct, and its very first result was right for every item that had a match at all. CLIP re-ranking barely changed the order. So the real question for Fetch wasn't how to rank results, and that changed how I thought about the whole project. Fetch's value is in its **filtering**, to decide which results are worth emailing about.
+The first thing I learned was that Google Lens is already good at this. 77% of its results were correct,[^precision] and its very first result was right for every item that had a match at all.[^top1] CLIP re-ranking barely changed the order. So the real question for Fetch wasn't how to rank results, and that changed how I thought about the whole project. Fetch's value is in its **filtering**, to decide which results are worth emailing about.
 
 ## Two things I got wrong
  
@@ -103,7 +103,7 @@ My guess is that once you cut out the background, you're left with a shape on a 
  
 Going back through the wrong results, I noticed they all had something in common: none of them were random. They were other Ralph Lauren cable knits, other daisy necklaces, a goose with a longer beak. Basically, a whole collection of pig-costume situations.
  
-That lines up with how CLIP was trained. It learned by matching images with their captions, so it's great at telling *what kind* of thing is in a photo and not so focused on which exact one it is. Correct matches had a median score of 0.92, and wrong ones were right behind at 0.85. No cutoff can cleanly split two groups that close together.
+That lines up with how CLIP was trained. It learned by matching images with their captions, so it's great at telling *what kind* of thing is in a photo and isn't so focused on which exact one it is. Correct matches had a median score[^median] of 0.92, and wrong ones were right behind at 0.85. No cutoff can cleanly split two groups that close together.
  
 So I tried DINOv2, a model trained only on images, which tends to pay more attention to visual detail. It spread the scores out much more (a median of 0.83 for matches and 0.60 for lookalikes) and caught most of the lookalikes that had fooled CLIP:
  
@@ -115,13 +115,13 @@ So I tried DINOv2, a model trained only on images, which tends to pay more atten
 | Porch goose with a longer beak | 0.97 | 0.84 |
 | Same jacket, different fabric | 0.95 | 0.92 |
  
-When I set each model's cutoff so that 91% of what it showed was correct, DINOv2 kept 95 real matches and CLIP kept only 48.
+When I set each model's cutoff so that 91% of what it showed was correct, DINOv2 kept 95 real matches and CLIP kept only 48.[^kept]
  
 DINOv2 isn't perfect, though. It sometimes misses the same item photographed a different way. A top shown on a person scored just 0.09 against a photo of the same top laid flat. CLIP handles that well, since it cares more about what the item is than how it looks in one particular photo.
  
 The two models make opposite mistakes, so I tried combining them, and only keeping results that both agree on worked best: 91 correct matches and just 4 wrong ones. I tuned that rule on the same data I scored it on, though, so I want to check it on new items before I rely on it.
  
-Funnily enough, DINOv2 also needs background removal. With the background cut out, it found 81 correct matches at 95% precision, compared to 47 without. So background removal is staying after all, and I'll have to make it faster instead.
+Funnily enough, DINOv2 also needs background removal. With the background cut out, it found 81 correct matches at 95% precision,[^precision] compared to 47 without. So background removal is staying after all, and I'll have to make it faster instead.
  
 There's one case neither model handles: the jacket that only comes in a different fabric. Neither one pays much attention to color or material, and adding text descriptions didn't help either. I'm still working on that one.
  
@@ -146,3 +146,13 @@ First, I want to confirm the combined rule on a fresh set of items without re-tu
 I should be upfront that all of this comes from 20 items that I labeled myself. That's enough to make decisions with, but not enough to call any of these numbers final.
  
 Ultimately, I want Fetch to solve the problem that inspired it: finding something you'd recognize anywhere, even when you have absolutely no idea what to search for.
+
+[^similarity]: Cosine similarity compares the directions of two embeddings. It goes up to 1, which means the model sees no difference between the two images, so higher scores mean more alike.
+
+[^precision]: This is precision: out of the results shown, the share that I labeled as real matches. It doesn't say how many real matches were left out.
+
+[^top1]: This only looks at the highest-ranked result: was it a real match? Items with no real matches anywhere in their results were left out, since no ranking could get those right.
+
+[^median]: The median is the middle score when a group's scores are put in order. Unlike an average, a few unusually high or low scores don't pull it around.
+
+[^kept]: This is the other side of precision: how many of the real matches made it past the cutoff. Raising a cutoff usually makes precision go up and this number go down, so a model is only better if it keeps more real matches at the same precision.
