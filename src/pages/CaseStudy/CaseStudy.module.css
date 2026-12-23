@@ -146,6 +146,64 @@
 
 /* ---------- Mobile ---------- */
 
+/* ---------- Footnotes: [^name] in the .mdx ---------- */
+
+.body sup {
+    line-height: 0;
+    font-size: 0.7em;
+}
+
+.body [data-footnote-ref] {
+    margin-left: 1px;
+    padding: 0 2px;
+    text-decoration: none;
+    font-weight: 600;
+    color: #666;
+}
+
+.body [data-footnote-ref]:hover {
+    color: black;
+}
+
+.body [data-footnotes] {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e5e5;
+}
+
+/* the "Footnotes" heading is for screen readers; the divider shows it visually */
+.body [data-footnotes] > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.body [data-footnotes] ol {
+    padding-left: 20px;
+}
+
+.body [data-footnotes] li {
+    margin-bottom: 10px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #555;
+}
+
+.body [data-footnote-backref] {
+    margin-left: 4px;
+    text-decoration: none;
+    color: #888;
+}
+
+/* briefly highlight the note you jumped to */
+.body [data-footnotes] li:target {
+    background: #fdf6d8;
+    border-radius: 4px;
+}
+
 @media screen and (max-width: 768px) {
     .page {
         width: 90%;
