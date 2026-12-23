@@ -1,222 +1,128 @@
-/* ---------- Hero: centred intro with stickers around it ---------- */
-
 .container {
-    position: relative;
-    /* keeps sticker z-indexes below the fixed navbar */
-    isolation: isolate;
-    /* stickers clip at the hero's edges and never cause sideways scrolling */
-    overflow: hidden;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    /* starts below the fixed navbar; sticker positions are measured from here */
-    margin-top: 68px;
-    /* fills the screen, but never gets so short that stickers crowd the text.
-       780px is the hero's height in a 1440 x 848 window */
-    min-height: calc(100vh - 68px);
-    min-height: max(calc(100svh - 68px), min(780px, 54.17vw));
-    padding: 40px 0 64px;
-    text-align: center;
+    justify-content: space-between;
+    min-height: 100vh;
+    /* equal top/bottom padding keeps content centered in the screen
+       while still clearing the fixed navbar on short screens */
+    padding: 68px 0;
+    margin-left: 10%;
+    margin-right: 10%;
+    gap: 5%;
 }
 
-/* not positioned, so the stickers always paint above it */
+/* holds the photo and the stickers placed around it */
+.photo {
+    position: relative;
+    flex-shrink: 0;
+    width: 45%;
+    z-index: 1;
+}
+
+.heroImg {
+    display: block;
+    width: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease;
+}
+
 .introContainer {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
+    z-index: 1;
+    margin-right: 5%;
 }
 
 .title {
-    font-size: clamp(56px, 8.6vw, 124px);
-    font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+    font-size: 72px;
+    font-weight: 500;
     color: black;
+    margin-bottom: 5%;
 }
 
 .description {
-    max-width: 20.5em;
-    margin-top: 28px;
-    font-size: clamp(18px, 1.46vw, 21px);
-    line-height: 1.6;
-    color: black;
+  font-size: 20px;
+  color: black;
+  line-height: 38px;
 }
 
 .actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
 }
 
 .button {
-    padding: 10px 22px;
-    border-radius: 100px;
-    border: 2px solid black;
-    color: black;
-    font-size: 17px;
-    font-weight: 500;
-    text-decoration: none;
-    transition: background 0.2s ease, color 0.2s ease;
+  padding: 10px 22px;
+  border-radius: 100px;
+  border: 2px solid black;
+  color: black;
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .button:hover {
-    background: black;
-    color: white;
+  background: black;
+  color: white;
 }
 
 .primary {
-    background: black;
-    color: white;
+  background: black;
+  color: white;
 }
 
 .primary:hover {
-    background: #444;
-    border-color: #444;
+  background: #444;
+  border-color: #444;
 }
-
-/* sits at the bottom of the hero on desktop */
-.hint {
-    position: absolute;
-    bottom: 8px;
-    left: 50%;
-    width: max-content;
-    transform: translateX(-50%);
-    font-size: 15px;
-    line-height: 1.5;
-    color: #666;
-}
-
-/* ---------- Stickers ---------- */
-
-/* Positions come from src/data/stickers.json as CSS variables.
-   Desktop sizes are the px values at a 1440px window and scale down with it. */
-.sticker {
-    --w: min(calc(var(--d-width) * 1px), calc(var(--d-width) * 100vw / 1440));
-    position: absolute;
-    left: var(--d-left);
-    top: var(--d-top);
-    width: var(--w);
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    outline: none;
-}
-
-.art {
-    transform: rotate(var(--rot));
-    transition: transform 0.15s ease, filter 0.15s ease;
-}
-
-.art img {
-    display: block;
-    width: 100%;
-    height: auto;
-    pointer-events: none;
-}
-
-/* transparent PNGs with a white border built in; the shadow comes from here */
-.cutout {
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.22));
-}
-
-.circle {
-    padding: 3%;
-    border-radius: 50%;
-    background: white;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.circle img {
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.dragging {
-    cursor: grabbing;
-}
-
-.dragging .art {
-    transform: rotate(var(--rot)) scale(1.05);
-}
-
-.dragging .cutout {
-    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.25));
-}
-
-/* ---------- Detection box: fits around the rotated sticker ---------- */
-
-.detection {
-    --h: calc(var(--w) * var(--ratio));
-    --pad-x: calc((var(--w) * var(--cos) + var(--h) * var(--sin) - var(--w)) / 2 + 8px);
-    --pad-y: calc((var(--w) * var(--sin) + var(--h) * var(--cos) - var(--h)) / 2 + 8px);
-    position: absolute;
-    top: calc(var(--pad-y) * -1);
-    bottom: calc(var(--pad-y) * -1);
-    left: calc(var(--pad-x) * -1);
-    right: calc(var(--pad-x) * -1);
-    border: 2px solid #ff8cc6;
-    pointer-events: none;
-}
-
-.detectionLabel {
-    position: absolute;
-    bottom: 100%;
-    left: -2px;
-    padding: 1px 7px;
-    background: #ff8cc6;
-    color: black;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 13px;
-    line-height: 1.5;
-    white-space: nowrap;
-}
-
-/* ---------- Phone: stickers in bands above and below the text ---------- */
 
 @media screen and (max-width: 830px) {
-    .container {
-        margin-top: 60px;
-        min-height: auto;
-        /* room for the sticker bands at the top and bottom */
-        padding: 200px 6% 212px;
-    }
+  .container {
+    flex-direction: column-reverse;
+    justify-content: center;
+    min-height: auto;
+    margin-left: 6%;
+    margin-right: 6%;
+    padding-top: 100px;
+    padding-bottom: 48px;
+    gap: 32px;
+  }
 
-    .title {
-        font-size: clamp(44px, 12vw, 64px);
-    }
+  .content {
+    margin-right: 0%;
+    height: 50%;
+    justify-content: space-evenly;
+  }
 
-    .description {
-        margin-top: 18px;
-        font-size: 17px;
-    }
+  .introContainer {
+    text-align: center;
+    align-items: center;
+    margin-top: 0;
+  }
 
-    .actions {
-        margin-top: 24px;
-    }
+  .actions {
+    justify-content: center;
+  }
 
-    .hint {
-        position: static;
-        width: auto;
-        transform: none;
-        margin-top: 20px;
-        font-size: 14px;
-    }
+  .photo {
+    margin-top: 0;
+    width: 70%;
+    max-width: 300px;
+  }
 
-    .sticker {
-        --w: var(--p-width);
-        left: var(--p-left);
-        top: var(--p-top);
-        bottom: var(--p-bottom);
-    }
-}
+  .title {
+    font-size: 44px;
+    margin-bottom: 12px;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-    .art {
-        transition: none;
-    }
+  .description {
+    font-size: 18px;
+    line-height: 1.6;
+  }
 }

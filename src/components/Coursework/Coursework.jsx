@@ -1,11 +1,15 @@
 import React from "react";
 import coursework from "../../data/coursework.json";
 import styles from "./Coursework.module.css";
+import { Sticker } from "../Sticker/Sticker";
 
 export const Coursework = ({ id }) => {
     return (
         <section className={styles.container} id={id}>
-            <h2 className={styles.title}>Course Projects</h2>
+            <h2 className={styles.title}>
+                Course Projects
+                <Sticker file="eecs.png" rotate={-7} className={styles.badge} />
+            </h2>
             <p className={styles.subtitle}>Built for computer science classes at the University of Michigan</p>
 
             <ul className={styles.list}>

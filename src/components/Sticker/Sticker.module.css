@@ -1,0 +1,26 @@
+/* Placed by its centre, so left/top/width (inline or from a className) mark the middle. */
+.sticker {
+    position: absolute;
+    z-index: 1;
+    height: auto;
+    transform: translate(-50%, -50%) rotate(var(--rotate, 0deg));
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.22));
+    transition: transform 0.2s ease;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* tilt and grow slightly on hover */
+.sticker:hover {
+    transform: translate(-50%, -50%) rotate(calc(var(--rotate, 0deg) + 4deg)) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sticker {
+        transition: none;
+    }
+
+    .sticker:hover {
+        transform: translate(-50%, -50%) rotate(var(--rotate, 0deg));
+    }
+}

@@ -6,10 +6,32 @@
 }
 
 .title {
+    position: relative; /* the EECS sticker is placed against the heading */
     text-align: center;
     font-size: 32px;
     font-weight: 500;
     color: black;
+}
+
+/* EECS sticker in the top right corner of the section */
+.badge {
+    left: 88.1%;
+    top: 4px;
+    width: 20.2%;
+}
+
+@media screen and (max-width: 1100px) {
+    .badge {
+        top: -6px;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .badge {
+        left: 86%;
+        top: -26px;
+        width: 92px;
+    }
 }
 
 .subtitle {
