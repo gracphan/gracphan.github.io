@@ -40,13 +40,17 @@
     font-size: 72px;
     font-weight: 500;
     color: black;
-    margin-bottom: 5%;
+    margin-bottom: 22px;
 }
 
-.description {
-  font-size: 20px;
-  color: black;
-  line-height: 38px;
+.bio {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: #1a1a1a;
+  text-wrap: pretty;
 }
 
 .actions {
@@ -80,6 +84,13 @@
 .primary:hover {
   background: #444;
   border-color: #444;
+}
+
+/* keeps the headline on one line on small laptops, so the longer text fits */
+@media screen and (max-width: 1100px) {
+  .title {
+    font-size: 54px;
+  }
 }
 
 @media screen and (max-width: 830px) {
@@ -121,8 +132,7 @@
     margin-bottom: 12px;
   }
 
-  .description {
-    font-size: 18px;
-    line-height: 1.6;
+  .bio {
+    font-size: 17px;
   }
 }

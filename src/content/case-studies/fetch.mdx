@@ -16,7 +16,7 @@ I've had the same stuffed pig since I was nine months old. Occasionally, I'll tr
 
 While my search for Piggy was less than fruitful, out came my inspiration for Fetch. It's an application that lets you upload a picture of an item, looks for listings that might match, and emails you when it finds something new.
 
-## The problem
+## Why I built Fetch
 
 It's surprisingly hard to find a specific item online when you don't know its name, its brand, or where it came from. Even when you know exactly what something looks like, translating that into keywords a search engine understands can be difficult.
 
@@ -31,65 +31,63 @@ Fetch is a full-stack app with two services:
 - **The web app** is built with Next.js on Vercel, with Supabase for the database, sign-in, and image storage. It handles uploads, matching, the daily job, and email.
 - **The embedding service** is a FastAPI app I host in a Docker container on Hugging Face Spaces. Give it an image URL, and it removes the background, runs the image through a vision model, and returns an embedding: a list of numbers that captures what's in the image.
 
-I kept them separate because they need different things. The models run in Python and are much heavier than a typical web request, so they live in their own container, and the web app only has to call a URL.
-
 An uploaded photo moves through five steps:
 
 <SystemDiagram {...diagram} />
 
-## Challenge 1: Similar isn't the same
+## Finding the right match
 
-My first thought was to use an existing reverse image search API and call it a day. But if you upload a picture of a particular stuffed animal, you might get back dozens of others with similar colors and shapes.
+My first thought was to use an existing reverse image search API, run a scheduled job, and call it a day. But if you upload a picture of a particular stuffed animal, you might get back dozens of others with similar colors and shapes.
 
 Because of this, I split matching into two stages:
 
 - **Finding candidates:** Google Lens, which I access through SerpAPI, searches broadly across the web for potential listings.
 - **Judging similarity:** CLIP, a pretrained vision model, scores how close each of the top 10 candidates is to the original photo.
 
-Google Lens knows where to look, but it doesn't give me a score I can act on. CLIP can't search the web, but it turns each image into an embedding, a list of numbers that captures what's in it. I compare each candidate's embedding to the original's using cosine similarity,[^similarity] drop anything at 0.85 or below, and rank the rest on the results page from most to least similar.
+Google Lens is good at finding things, but it doesn't tell me how closely a result matches my original photo, so that's where CLIP comes in. It turns each image into an embedding (a list of numbers representing its visual features), which lets me compare results using cosine similarity.[^similarity] I drop anything at 0.85 or below, and rank the rest on the results page from most to least similar.
 
-That score isn't the probability that two photos show the same product. It only measures how close their embeddings are, and I found out quickly how different those two things can be:
+Pretty quickly, I learned that a high similarity score didn't necessarily mean two photos showed the same item:
 
-- **Minecraft skins:** I uploaded one skin and got back eight completely different ones, all scoring between 0.85 and 0.91. They shared the same pose, plain background, and rendering style, and that seemed to outweigh the details that made each one unique.
-- **A pig Pillow Pet:** Fetch found real listings for the right product, but a photo of a pig *costume* scored 0.944, slightly higher than one of the correct matches at 0.939.
+- **Minecraft skins:** I uploaded one skin and got back eight completely different ones, all scoring between 0.85 and 0.91. Most of them shared the same pose, plain background, and rendering style, and that seemed to outweigh the details that made each one unique.
+- **A porch goose:** When I later searched for a porch goose, CLIP gave a *different* goose, one with a noticeably longer beak, a score of 0.97.
 
-At the time, I kept 0.85 as a loose filter and moved on. Later, that pig costume turned out to be the most important clue in the project.
+After the Minecraft test, I kept 0.85 as a rough cutoff and moved on. But the porch goose wasn't the last time CLIP let a lookalike through, and I started realizing that the score wasn't as reliable as I'd thought.
 
-## Challenge 2: Searching without anyone watching
+## Making search run on its own
  
-Every listing has to be downloaded, cut out from its background, and run through the model, so a search takes a few seconds. Instead of trying to make that instant, I took the waiting out of it: a scheduled job runs every day, searches again for every active item, and emails you through SendGrid when there's something new.
+Every listing has to be downloaded, cut out from its background, and run through the model, so a search takes about 10 seconds. Instead of trying to make that instant, I took the waiting out of it, and set up a scheduled job that runs every day, searches again for every active item, and emails you through SendGrid when there's something new.
  
-Running this process without anyone watching meant handling things a button click never has to. Each listing only gets saved once per item, so you're never emailed about the same thing twice. If one item's search fails, the job logs it and moves on to the next one, and a failed upload doesn't leave half-saved data behind. And since the job has no signed-in user, it runs with its own database role, and its endpoint turns away any request without a secret key.
- 
-That last part took some debugging. The job kept getting "permission denied" even though its admin key is supposed to bypass row-level security. It turns out Postgres checks two separate things: whether a role can access a table at all, and which rows it can see. The key skipped the second check, but nobody had ever given its role the first.
- 
-To keep all of this from quietly breaking, the app now has 42 unit tests that run, along with linting and type checks, on every push through GitHub Actions.
+Since the job runs on its own, I had to think about what could go wrong without anyone there to catch it. Each listing only gets saved once per item, so you won't get emailed about the same thing twice. If a search fails for one item, the job logs the error and moves on to the next one, and a failed upload doesn't leave half-saved data behind. And since the job has no signed-in user, it runs with its own database role, and its endpoint turns away any request without a secret key.
 
-## Challenge 3: Letting people say "not that one"
+Here was where I ran into a weird permissions issue. The job kept returning "permission denied" even though I was using the admin key, which I thought was supposed to bypass row-level security. After some digging, I found out that bypassing row-level security doesn't automatically give a role access to a table, so I had to grant that separately.
+
+After this, I also added 42 unit tests, along with linting and type checks, to GitHub Actions so they run on every push.
+
+## Handling rejected matches
  
-The score can only tell you so much, so at some point you have to be the judge. And if you've already said no to a listing, you really don't want to see it again.
+The score can only tell you so much, so at some point you have to be the judge. Also, if you've already said no to a listing, you shouldn't have to see it again.
  
-At first I thought rejecting a match could just delete it, but then the next day's search would find the same listing and add it right back. So rejected matches stay in the database, marked, and future searches skip them. They also get their own page in case you change your mind.
+At first I thought rejecting a match could just delete it, but then the next day's search would find the same listing and add it again. So now, rejected matches stay in the database, are marked, and future searches skip them, but you can still find them on a separate page if you ever want to go back.
  
 There's also a "This is it!" button for when Fetch gets it right. Fetch doesn't learn from either button yet, but using this as data to improve matching would be a next step I'd love to explore.
 
 ## Measuring it
 
-Up to this point, I had been judging Fetch by scrolling through the results myself and thinking "that looks about right," so I built an evaluation pipeline:
+Up to this point, I had been judging Fetch by scrolling through the results myself and thinking "that looks about right," but that wasn't going to cut it if I wanted to compare models or know whether a change actually helped, so I put together an evaluation pipeline:
  
 - **20 items**, from distinctive ones (a Lululemon top, a Lego set) to hard ones with lots of lookalikes (a daisy necklace, a cable knit sweater, a porch goose).
 - **The top 10 Google Lens results for each**, saved once so every comparison used exactly the same listings.
 - **185 results labeled by hand.** My rule was strict: same model and same color is a match. Similar-looking isn't enough.
 
-The first thing I learned was that Google Lens is already good at this. 77% of its results were correct,[^precision] and its very first result was right for every item that had a match at all.[^top1] CLIP re-ranking barely changed the order. So the real question for Fetch wasn't how to rank results, and that changed how I thought about the whole project. Fetch's value is in its **filtering**, to decide which results are worth emailing about.
+Google Lens turned out to be better at finding matches than I expected. 77% of its results were correct,[^precision] and for every item that had a match, its first result was already the right one.[^top1] CLIP re-ranking barely changed the order. So the real question for Fetch wasn't how to rank results, and that changed how I thought about the whole project. Fetch's value is in its **filtering**, to decide which results are worth emailing about.
 
-## Two things I got wrong
+## What didn't work
  
-Having labels meant I could finally test decisions I'd made on gut feeling, and two of them didn't hold up.
+Once I had labeled results to work with, I went back and tested a couple of decisions I'd made while building Fetch, and both turned out differently than I'd expected.
  
-The first was concurrency. I'd switched from scoring listings one at a time to sending all 10 at once and assumed that sped things up. It didn't: 10.1 seconds one at a time, 10.4 all at once. The free Hugging Face Space only has a couple of CPU cores, and processing a single image already uses all of them, so sending more at once just made them wait in line.
+The first was concurrency. I had switched from scoring listings one at a time to sending all 10 at once and assumed that would speed things up, but it didn't. Running it one at a time took 10.1 seconds, whereas running them all at once took 10.4. Apparently the free Hugging Face Space only has a couple of CPU cores, and processing a single image already uses all of them, so sending more at once just made them wait in line.
  
-The second was background removal. It took up about 80% of each search's time, and with CLIP it didn't make results any more accurate. It actually made some wrong results look *more* convincing:
+The second was background removal. Originally, I added it because I hypothesized that removing the background from both photos would help CLIP focus on the item itself instead of getting distracted by everything around it. Background removal took up about 80% of each search's time, and with CLIP it didn't rank the results any better. It actually made some wrong results look *more* convincing:
  
 | Wrong result | Full photo | Background removed |
 |---|---:|---:|
@@ -101,12 +99,12 @@ My guess is that once you cut out the background, you're left with a shape on a 
 
 ## Trying a different model
  
-Going back through the wrong results, I noticed they all had something in common: none of them were random. They were other Ralph Lauren cable knits, other daisy necklaces, a goose with a longer beak. Basically, a whole collection of pig-costume situations.
+When I looked more closely at the results CLIP got wrong, I noticed a pattern. They weren't completely unrelated items. They were other Ralph Lauren cable knits, other daisy necklaces, or a goose that looked almost identical to the one I searched for. CLIP was finding the right *kind* of item, just not necessarily the same one.
  
-That lines up with how CLIP was trained. It learned by matching images with their captions, so it's great at telling *what kind* of thing is in a photo and isn't so focused on which exact one it is. Correct matches had a median score[^median] of 0.92, and wrong ones were right behind at 0.85. No cutoff can cleanly split two groups that close together.
+That makes sense given how CLIP was trained. It learns to associate images with their captions, so it's better at recognizing what's in an image than distinguishing between two very similar items. I could see that in the scores, too: correct matches had a median score[^median] of 0.92, and wrong ones weren't far behind at 0.85. That made it difficult to pick a cutoff that would keep the wrong results out without also losing good matches.
  
-So I tried DINOv2, a model trained only on images, which tends to pay more attention to visual detail. It spread the scores out much more (a median of 0.83 for matches and 0.60 for lookalikes) and caught most of the lookalikes that had fooled CLIP:
- 
+I wanted to see if a different model would do better, so I tried DINOv2. Unlike CLIP, DINOv2 is trained on images rather than image-text pairs, and I was curious whether that would help it pick up on smaller visual differences. The scores were much more spread out: a median of 0.83 for correct matches and 0.60 for lookalikes. It also gave much lower scores to several of the results that had fooled CLIP:
+
 | Wrong result | CLIP | DINOv2 |
 |---|---:|---:|
 | A different floral skirt | 0.94 | 0.65 |
@@ -117,35 +115,35 @@ So I tried DINOv2, a model trained only on images, which tends to pay more atten
  
 When I set each model's cutoff so that 91% of what it showed was correct, DINOv2 kept 95 real matches and CLIP kept only 48.[^kept]
  
-DINOv2 isn't perfect, though. It sometimes misses the same item photographed a different way. A top shown on a person scored just 0.09 against a photo of the same top laid flat. CLIP handles that well, since it cares more about what the item is than how it looks in one particular photo.
+DINOv2 has its own weaknesses. It can struggle when the same item is photographed differently. For example, a top photographed on someone scored just 0.09 when compared with a photo of that same top laid flat. CLIP did much better here, probably because it's more focused on recognizing the item itself than matching its exact appearance.
+
+Since the models seemed to catch different things, I tried using them together. I tested a rule where a result had to score well on both models to count as a match. That gave me 91 correct matches and only 4 incorrect ones, which was better than either model on its own. I did come up with and test that rule on the same set of items, though, so I'll need to try it on new ones before I can say how well it actually works.
+
+I also found that DINOv2 benefits from background removal, even though CLIP didn't. With the background removed, it found 81 correct matches at 95% precision,[^precision] compared to 47 without it. So, background removal is staying after all, and I'll have to make it faster instead.
  
-The two models make opposite mistakes, so I tried combining them, and only keeping results that both agree on worked best: 91 correct matches and just 4 wrong ones. I tuned that rule on the same data I scored it on, though, so I want to check it on new items before I rely on it.
- 
-Funnily enough, DINOv2 also needs background removal. With the background cut out, it found 81 correct matches at 95% precision,[^precision] compared to 47 without. So background removal is staying after all, and I'll have to make it faster instead.
- 
-There's one case neither model handles: the jacket that only comes in a different fabric. Neither one pays much attention to color or material, and adding text descriptions didn't help either. I'm still working on that one.
+Some lookalikes still fool both models. The longer-beaked goose is one, and the same jacket in a different fabric is another. The jacket is especially tricky because neither model pays much attention to color or material, and adding text descriptions didn't help either, so this is still a work in progress.
  
 ## Rethinking the cutoff
  
-Testing also pointed out a problem with the design itself. A listing gets the same score every day, so if it falls below the cutoff, it's not just missed today. It's hidden forever. Any single cutoff means choosing between sending wrong emails and permanently hiding right answers.
+Testing also pointed out a problem with the design itself. Right now, a listing gets the same score every time it's found. If it falls below the cutoff once, it'll keep getting filtered out every day, even if it's actually the right item. I didn't want one bad score to mean a match would never show up again.
  
-So instead of one cutoff, I'm splitting results into two groups. Fetch will only email you about matches both models are confident in, and everything else will show up in the app under "possible matches." That way emails should almost never be wrong, nothing gets hidden for good, and you still get the final say.
+So instead of one cutoff, I'm splitting results into two groups. Results that both models agree on will be emailed, while less certain ones will appear in the app as "possible matches." That way emails should almost never be wrong, nothing gets hidden for good, and the user still gets the final say.
  
 ## What I learned
  
-The model was the easy part. Getting a number out of CLIP didn't take long. Figuring out what that number actually meant, when it was wrong, and what the app should do about it was most of the work.
- 
-I also learned to measure things before assuming they helped. Two of my "improvements" didn't do what I thought they did, and I only found out because I tested them against real labels instead of my own impressions. Relatedly, easy tests hide hard problems. My results looked great until I added the items that were actually hard to find.
- 
-And automation needs an undo button. Fetch is supposed to save people work, but I didn't want it making decisions they couldn't take back.
- 
+The biggest thing I learned was that getting a model to produce a similarity score is the easy part. Figuring out what that score actually tells you, where it falls short, and how to use it in a real application is a lot harder.
+
+I also learned not to assume something is an improvement just because it sounds like one. Background removal and parallel processing both seemed like obvious ways to make Fetch better, but neither worked out the way I expected. I wouldn't have caught that without actually measuring the results.
+
+And because Fetch runs without someone checking every result, I had to think about what happens when it gets something wrong. I don't want an incorrect match to keep showing up, but I also don't want a potentially correct one to disappear forever.
+
 ## What's next
  
-First, I want to confirm the combined rule on a fresh set of items without re-tuning it, and then build the two groups into the app. To keep searches fast with two models, the embedding service should remove the background once and return both embeddings, instead of doing it twice. After that comes the fabric problem, and then the work to get Fetch ready for other people, like filtering out inappropriate images and setting up a custom domain and email.
- 
-I should be upfront that all of this comes from 20 items that I labeled myself. That's enough to make decisions with, but not enough to call any of these numbers final.
- 
-Ultimately, I want Fetch to solve the problem that inspired it: finding something you'd recognize anywhere, even when you have absolutely no idea what to search for.
+Next, I want to test the combined rule on a new set of items without adjusting it first, then add the two result groups to the app. Running two models could also slow searches down, so I want to update the embedding service to remove the background once and generate both embeddings from the same image. After that, I still need to tackle the fabric problem and get Fetch ready for other people to use, including filtering inappropriate images and setting up a custom domain and email.
+
+I should mention that these results are based on just 20 items that I labeled myself. They've helped me figure out what to try next, but I'll need a lot more testing before I can be confident in the numbers.
+
+So far, it's been fun figuring out what works, what doesn't, and what I need to try next. There's still plenty I want to figure out, and I'm curious to see how much better I can make it!
 
 [^similarity]: Cosine similarity compares the directions of two embeddings. It goes up to 1, which means the model sees no difference between the two images, so higher scores mean more alike.
 

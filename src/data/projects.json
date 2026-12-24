@@ -5,12 +5,12 @@
         "imageSrc": "fetchCover.jpg",
         "description": "Upload a photo of something you want and Fetch keeps searching for it, emailing you when a visually similar listing appears.",
         "skills": [
+            "TypeScript",
+            "Python",
             "Next.js",
             "FastAPI",
             "Docker",
-            "Supabase",
-            "pgvector",
-            "CLIP"
+            "Supabase"
         ],
         "link": "",
         "code": "https://github.com/gracphan/fetch-app",

@@ -4,7 +4,6 @@ import styles from "./Navbar.module.css";
 import { RESUME_URL } from "../../utils";
 
 const SECTIONS = [
-    { id: "about", label: "About" },
     { id: "experience", label: "Experience" },
     { id: "projects", label: "Projects" },
 ];

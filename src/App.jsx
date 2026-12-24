@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import styles from "./App.module.css";
-import { About } from "./components/About/About";
 import { Contact } from "./components/Contact/Contact";
 import { Experience } from "./components/Experience/Experience";
 import { Hero } from "./components/Hero/Hero";
@@ -15,7 +14,7 @@ import { Helmet } from "react-helmet";
 function App() {
     // Scroll to section on hash change
     useEffect(() => {
-        // Scroll to the section if there's a hash in the URL (e.g., #about)
+        // Scroll to the section if there's a hash in the URL (e.g., #projects)
         if (window.location.hash) {
             const element = document.getElementById(window.location.hash.substring(1));
             if (element) {
@@ -34,7 +33,6 @@ function App() {
                         element={
                             <>
                                 <Hero />
-                                <About id="about" />
                                 <Experience id="experience" />
                                 <Projects id="projects" />
                                 <Coursework id="coursework" />

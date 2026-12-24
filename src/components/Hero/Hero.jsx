@@ -9,9 +9,19 @@ export const Hero = () => {
         <section className={styles.container} id="top">
             <div className={styles.introContainer}>
                 <h1 className={styles.title}>Hi, I'm Grace!</h1>
-                <p className={styles.description}>
-                    CS student at the University of Michigan building full-stack and computer vision software. Fluent in C++ and treble clef.
-                </p>
+                <div className={styles.bio}>
+                    <p>
+                        I'm a computer science student at the University of Michigan, graduating in 2027. I love taking ideas and bringing them to life through code.
+                    </p>
+                    <p>
+                        I've worked on surgical instrument tracking software at <a href="https://www.stryker.com/us/en/index.html" target="_blank" rel="noopener noreferrer">Stryker</a>,
+                        full-stack applications at <a href="https://www.gethush.ai/" target="_blank" rel="noopener noreferrer">Hush</a>,
+                        and am building Fetch, an app that tracks hard-to-find products and alerts users upon new matches.
+                    </p>
+                    <p>
+                        Outside of code, I play violin in the <a href="https://www.michiganpops.org/" target="_blank" rel="noopener noreferrer">Michigan Pops Orchestra</a>, bake, read, and run!
+                    </p>
+                </div>
                 <div className={styles.actions}>
                     <a className={`${styles.button} ${styles.primary}`} href={RESUME_URL} target="_blank" rel="noopener noreferrer">
                         Resume
